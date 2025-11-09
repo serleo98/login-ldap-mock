@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo - Integración Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .token-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .token-container.show {
+            display: block;
+        }
+
+        .token-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .token-value {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            color: #667eea;
+            border: 2px solid #e0e0e0;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ejemplo de Integración Login</h1>
+        
+        <div class="info">
+            <p><strong>Instrucciones:</strong></p>
+            <p>Haz clic en el botón para abrir el formulario de login en una ventana emergente. 
+            Una vez completado el login, la ventana se cerrará automáticamente y esta página recibirá el JWT generado.</p>
+        </div>
+
+        <button onclick="abrirLogin()">Abrir Login</button>
+
+        <div class="success-message" id="successMessage">
+            ¡Login exitoso! Token recibido correctamente.
+        </div>
+
+        <div class="token-container" id="tokenContainer">
+            <div class="token-label">JWT Token:</div>
+            <div class="token-value" id="tokenValue"></div>
+        </div>
+    </div>
+
+    <script>
+        function abrirLogin() {
+            const width = 500;
+            const height = 700;
+            const left = (window.screen.width / 2) - (width / 2);
+            const top = (window.screen.height / 2) - (height / 2);
+
+            window.open(
+                'http://localhost:5173',
+                'Login',
+                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+            );
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'LOGIN_SUCCESS') {
+                const token = event.data.token;
+                
+                document.getElementById('successMessage').classList.add('show');
+                document.getElementById('tokenContainer').classList.add('show');
+                document.getElementById('tokenValue').textContent = token;
+
+                console.log('Token JWT recibido:', token);
+                
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    console.log('Payload decodificado:', payload);
+                } catch (e) {
+                    console.error('Error al decodificar token:', e);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
